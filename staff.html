@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Napoli Kitchen | Kitchen Dashboard</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', 'Tahoma', 'Geneva', 'Verdana', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(rgba(0, 0, 0, 0.85), rgba(0, 0, 0, 0.85)),
+                        url('https://images.unsplash.com/photo-1556909114-f6e7ad7d3136?ixlib=rb-4.0.3&auto=format&fit=crop&w=2070&q=80');
+            background-size: cover;
+            background-attachment: fixed;
+            background-position: center;
+            min-height: 100vh;
+            color: #fff;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1800px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #d35400, #e67e22);
+            padding: 30px;
+            border-radius: 20px;
+            margin-bottom: 30px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3);
+            text-align: center;
+            border: 3px solid #fff;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('https://images.unsplash.com/photo-1565299507177-b0ac66763828?ixlib=rb-4.0.3&auto=format&fit=crop&w=1922&q=80');
+            opacity: 0.15;
+            background-size: cover;
+            z-index: 1;
+        }
+
+        .header-content {
+            position: relative;
+            z-index: 2;
+        }
+
+        .header h1 {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+            text-shadow: 2px 2px 8px rgba(0, 0, 0, 0.5);
+        }
+
+        .header p {
+            font-size: 1.3rem;
+            opacity: 0.95;
+            max-width: 800px;
+            margin: 0 auto;
+            line-height: 1.6;
+        }
+
+        .stats-bar {
+            display: flex;
+            justify-content: space-around;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 20px;
+            border-radius: 15px;
+            margin: 25px 0;
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: #f39c12;
+            text-shadow: 0 0 10px rgba(243, 156, 18, 0.5);
+        }
+
+        .stat-label {
+            font-size: 1rem;
+            color: #ecf0f1;
+            margin-top: 5px;
+        }
+
+        .dashboard {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+
+        .column {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+            transition: all 0.4s;
+            border: 3px solid;
+        }
+
+        .column:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .column-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 4px solid;
+            color: #2c3e50;
+        }
+
+        .column-header i {
+            font-size: 2.2rem;
+            background: rgba(0, 0, 0, 0.08);
+            padding: 18px;
+            border-radius: 15px;
+        }
+
+        .column-header h2 {
+            font-size: 1.9rem;
+            color: #2c3e50;
+        }
+
+        #new-col { border-color: #3498db; }
+        #new-col .column-header { border-color: #3498db; }
+        #new-col .column-header i { color: #3498db; }
+
+        #preparing-col { border-color: #e67e22; }
+        #preparing-col .column-header { border-color: #e67e22; }
+        #preparing-col .column-header i { color: #e67e22; }
+
+        #ready-col { border-color: #27ae60; }
+        #ready-col .column-header { border-color: #27ae60; }
+        #ready-col .column-header i { color: #27ae60; }
+
+        #collected-col { border-color: #8e44ad; }
+        #collected-col .column-header { border-color: #8e44ad; }
+        #collected-col .column-header i { color: #8e44ad; }
+
+        .orders-container {
+            min-height: 500px;
+        }
+
+        .order-card {
+            background: #ffffff;
+            border-radius: 18px;
+            padding: 22px;
+            margin-bottom: 22px;
+            border-left: 8px solid;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+            border: 2px solid rgba(0, 0, 0, 0.05);
+            color: #2c3e50;
+        }
+
+        .order-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: currentColor;
+            opacity: 0.3;
+        }
+
+        .order-card:hover {
+            background: #f8f9fa;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+            transform: translateY(-5px);
+        }
+
+        .order-card.new { border-left-color: #3498db; color: #3498db; }
+        .order-card.preparing { border-left-color: #e67e22; color: #e67e22; }
+        .order-card.ready { border-left-color: #27ae60; color: #27ae60; }
+        .order-card.collected { border-left-color: #8e44ad; color: #8e44ad; }
+
+        .order-card h3 {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: #2c3e50;
+            margin-bottom: 12px;
+            font-size: 1.5rem;
+        }
+
+        .order-card h3 i {
+            font-size: 1.3rem;
+        }
+
+        .order-details p {
+            margin: 10px 0;
+            color: #444;
+            font-size: 1.05rem;
+            line-height: 1.6;
+        }
+
+        .order-details strong {
+            color: #2c3e50;
+        }
+
+        .order-type-badge {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            margin-left: 10px;
+            background: #ecf0f1;
+        }
+
+        .dine-in { background: #3498db !important; color: white; }
+        .takeaway { background: #e67e22 !important; color: white; }
+        .delivery { background: #9b59b6 !important; color: white; }
+
+        .timestamp {
+            font-size: 0.9rem;
+            color: #666;
+            margin-top: 18px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding-top: 12px;
+            border-top: 1px dashed #ddd;
+        }
+
+        .status-btn {
+            margin-top: 18px;
+            padding: 12px 24px;
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 1rem;
+            letter-spacing: 0.5px;
+            width: 100%;
+            justify-content: center;
+        }
+
+        .status-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        .new-btn { background: #e67e22; }
+        .preparing-btn { background: #27ae60; }
+        .ready-btn { background: #8e44ad; }
+
+        .empty-state {
+            text-align: center;
+            padding: 70px 25px;
+            color: #95a5a6;
+            background: rgba(236, 240, 241, 0.5);
+            border-radius: 15px;
+            border: 3px dashed #bdc3c7;
+        }
+
+        .empty-state i {
+            font-size: 5rem;
+            margin-bottom: 25px;
+            opacity: 0.4;
+        }
+
+        .empty-state p {
+            font-size: 1.4rem;
+            font-weight: 500;
+        }
+
+        .footer {
+            text-align: center;
+            padding: 25px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            margin-top: 30px;
+        }
+
+        .footer p {
+            margin: 10px 0;
+            font-size: 1rem;
+            color: #ecf0f1;
+        }
+
+        .kitchen-info {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-top: 15px;
+            flex-wrap: wrap;
+        }
+
+        .kitchen-info span {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        @media (max-width: 1200px) {
+            .dashboard {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .dashboard {
+                grid-template-columns: 1fr;
+            }
+            .header h1 {
+                font-size: 2.2rem;
+                flex-direction: column;
+                gap: 10px;
+            }
+            .stats-bar {
+                flex-direction: column;
+                gap: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="header-content">
+                <h1><i class="fas fa-fire"></i> Napoli Kitchen • Live Command Center</h1>
+                <p>Real-time order tracking • Kitchen management dashboard • Status updates</p>
+            </div>
+        </div>
+
+        <div class="stats-bar">
+            <div class="stat-item">
+                <div class="stat-number" id="new-count">0</div>
+                <div class="stat-label">New Orders</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number" id="preparing-count">0</div>
+                <div class="stat-label">Preparing</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number" id="ready-count">0</div>
+                <div class="stat-label">Ready</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number" id="collected-count">0</div>
+                <div class="stat-label">Collected</div>
+            </div>
+        </div>
+
+        <div class="dashboard">
+            <div class="column" id="new-col">
+                <div class="column-header">
+                    <i class="fas fa-plus-circle"></i>
+                    <h2>🆕 New Orders</h2>
+                </div>
+                <div class="orders-container" id="new-orders">
+                    <div class="empty-state">
+                        <i class="fas fa-clipboard-list"></i>
+                        <p>No new orders</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="column" id="preparing-col">
+                <div class="column-header">
+                    <i class="fas fa-blender"></i>
+                    <h2>👨‍🍳 Preparing</h2>
+                </div>
+                <div class="orders-container" id="preparing-orders">
+                    <div class="empty-state">
+                        <i class="fas fa-clock"></i>
+                        <p>No orders in preparation</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="column" id="ready-col">
+                <div class="column-header">
+                    <i class="fas fa-check-circle"></i>
+                    <h2>✅ Ready</h2>
+                </div>
+                <div class="orders-container" id="ready-orders">
+                    <div class="empty-state">
+                        <i class="fas fa-concierge-bell"></i>
+                        <p>No orders ready</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="column" id="collected-col">
+                <div class="column-header">
+                    <i class="fas fa-box-open"></i>
+                    <h2>📦 Collected</h2>
+                </div>
+                <div class="orders-container" id="collected-orders">
+                    <div class="empty-state">
+                        <i class="fas fa-archive"></i>
+                        <p>No orders collected</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer">
+            <p><i class="fas fa-user-chef"></i> <strong>Kitchen Staff Dashboard</strong> • Real-time updates • Auto-refresh every 10 seconds</p>
+            <div class="kitchen-info">
+                <span><i class="fas fa-clock"></i> Last updated: <span id="last-update">Just now</span></span>
+                <span><i class="fas fa-database"></i> Connected to Firestore</span>
+                <span><i class="fas fa-bell"></i> <span id="total-orders">0</span> total orders</span>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        // Import Firebase modules
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.8.1/firebase-app.js";
+        import { 
+            getFirestore, collection, updateDoc, doc, onSnapshot, 
+            serverTimestamp, query, orderBy 
+        } from "https://www.gstatic.com/firebasejs/11.8.1/firebase-firestore.js";
+        import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.8.1/firebase-auth.js";
+
+        // Your Firebase configuration
+        const firebaseConfig = {
+            apiKey: "AIzaSyDIlm47gHSBHKdR9x97BxBXKI_XSEEHDNY",
+            authDomain: "nci-dbc-final-project-24118036.firebaseapp.com",
+            projectId: "nci-dbc-final-project-24118036",
+            storageBucket: "nci-dbc-final-project-24118036.firebasestorage.app",
+            messagingSenderId: "149149197298",
+            appId: "1:149149197298:web:a17b66a1b9a1a19d26016b"
+        };
+
+        // Initialize Firebase
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+        const auth = getAuth(app);
+
+        // UI Elements
+        const columns = {
+            new: document.getElementById('new-orders'),
+            preparing: document.getElementById('preparing-orders'),
+            ready: document.getElementById('ready-orders'),
+            collected: document.getElementById('collected-orders')
+        };
+
+        const countElements = {
+            new: document.getElementById('new-count'),
+            preparing: document.getElementById('preparing-count'),
+            ready: document.getElementById('ready-count'),
+            collected: document.getElementById('collected-count')
+        };
+
+        const lastUpdateEl = document.getElementById('last-update');
+        const totalOrdersEl = document.getElementById('total-orders');
+
+        let currentUser = null;
+
+        // Sign in anonymously (staff)
+        signInAnonymously(auth)
+            .then(() => console.log('Kitchen staff signed in'))
+            .catch(error => console.error('Auth error:', error));
+
+        onAuthStateChanged(auth, (user) => {
+            if (user) {
+                currentUser = user.uid;
+                console.log('Staff ID:', currentUser);
+                loadOrders();
+            }
+        });
+
+        // Load orders in real-time
+        function loadOrders() {
+            const q = query(collection(db, 'orders'), orderBy('timestamp', 'desc'));
+
+            onSnapshot(q, (snapshot) => {
+                // Reset counts
+                Object.values(countElements).forEach(el => el.textContent = '0');
+                
+                // Clear all columns
+                Object.values(columns).forEach(col => col.innerHTML = '');
+
+                let totalCount = 0;
+                const statusCounts = { new: 0, preparing: 0, ready: 0, collected: 0 };
+
+                if (snapshot.empty) {
+                    // Show empty state for each column
+                    Object.keys(columns).forEach(status => {
+                        const emptyMsg = {
+                            new: '<div class="empty-state"><i class="fas fa-clipboard-list"></i><p>No new orders</p></div>',
+                            preparing: '<div class="empty-state"><i class="fas fa-clock"></i><p>No orders in preparation</p></div>',
+                            ready: '<div class="empty-state"><i class="fas fa-concierge-bell"></i><p>No orders ready</p></div>',
+                            collected: '<div class="empty-state"><i class="fas fa-archive"></i><p>No orders collected</p></div>'
+                        }[status];
+                        columns[status].innerHTML = emptyMsg;
+                    });
+                } else {
+                    snapshot.forEach((docSnapshot) => {
+                        const order = docSnapshot.data();
+                        const orderId = docSnapshot.id;
+                        const time = order.timestamp?.toDate();
+                        
+                        statusCounts[order.status]++;
+                        totalCount++;
+
+                        const orderCard = document.createElement('div');
+                        orderCard.className = `order-card ${order.status}`;
+                        
+                        const orderTypeClass = order.orderType?.toLowerCase().replace('-', '') || 'dine-in';
+                        
+                        orderCard.innerHTML = `
+                            <h3>
+                                <i class="fas fa-user-circle"></i> ${order.customerName}
+                                <span class="order-type-badge ${orderTypeClass}">${order.orderType || 'Dine-in'}</span>
+                            </h3>
+                            <div class="order-details">
+                                <p><strong><i class="fas fa-hashtag"></i> Order #:</strong> ${order.orderNumber}</p>
+                                <p><strong><i class="fas fa-utensils"></i> Items:</strong> ${order.items}</p>
+                                ${order.notes && order.notes !== 'None' ? 
+                                    `<p><strong><i class="fas fa-sticky-note"></i> Notes:</strong> ${order.notes}</p>` : ''}
+                                ${order.phone && order.phone !== 'Not provided' ? 
+                                    `<p><strong><i class="fas fa-phone"></i> Phone:</strong> ${order.phone}</p>` : ''}
+                                <p class="timestamp">
+                                    <i class="far fa-clock"></i> ${time ? time.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'}) : 'Recent'}
+                                    • Created ${time ? time.toLocaleDateString() : 'today'}
+                                </p>
+                            </div>
+                            ${getStatusButton(order.status, orderId)}
+                        `;
+
+                        columns[order.status].appendChild(orderCard);
+                    });
+                }
+
+                // Update counts
+                Object.keys(statusCounts).forEach(status => {
+                    countElements[status].textContent = statusCounts[status];
+                });
+                
+                totalOrdersEl.textContent = totalCount;
+                lastUpdateEl.textContent = new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+                
+            }, (error) => {
+                console.error('Real-time error:', error);
+                Object.values(columns).forEach(col => {
+                    col.innerHTML = `<div class="empty-state" style="color:#e74c3c;">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <p>Connection error. Refresh page.</p>
+                    </div>`;
+                });
+            });
+        }
+
+        // Helper: Status button based on current status
+        function getStatusButton(currentStatus, orderId) {
+            const statusFlow = ['new', 'preparing', 'ready', 'collected'];
+            const currentIndex = statusFlow.indexOf(currentStatus);
+            
+            if (currentIndex < statusFlow.length - 1) {
+                const nextStatus = statusFlow[currentIndex + 1];
+                const buttonConfig = {
+                    'new': { text: 'Start Preparing', icon: 'fa-blender', class: 'new-btn' },
+                    'preparing': { text: 'Mark as Ready', icon: 'fa-check-circle', class: 'preparing-btn' },
+                    'ready': { text: 'Mark as Collected', icon: 'fa-box-open', class: 'ready-btn' }
+                }[currentStatus];
+
+                return `
+                    <button class="status-btn ${buttonConfig.class}" 
+                            onclick="updateOrderStatus('${orderId}', '${nextStatus}')">
+                        <i class="fas ${buttonConfig.icon}"></i> ${buttonConfig.text}
+                    </button>
+                `;
+            }
+            return '<p style="color:#7f8c8d; font-style:italic; text-align:center; margin-top:15px;"><i class="fas fa-flag-checkered"></i> Order completed</p>';
+        }
+
+        // Update order status (attach to window for onclick)
+        window.updateOrderStatus = async (orderId, newStatus) => {
+            if (!confirm(`Move this order to "${newStatus}" stage?`)) return;
+            
+            try {
+                await updateDoc(doc(db, 'orders', orderId), {
+                    status: newStatus,
+                    updatedAt: serverTimestamp()
+                });
+                console.log(`Order ${orderId} moved to ${newStatus}`);
+            } catch (error) {
+                console.error('Error updating order:', error);
+                alert('Failed to update order status. Check console for details.');
+            }
+        };
+
+        // Auto-refresh time display every minute
+        setInterval(() => {
+            lastUpdateEl.textContent = new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+        }, 60000);
+    </script>
+</body>
+</html>
